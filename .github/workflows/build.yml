@@ -1,4 +1,5 @@
 
+
 name: Build VideoGates
 
 on:
@@ -6,7 +7,7 @@ on:
   push:
     paths:
       - '.github/workflows/build.yml'
-      - 'VideoGates-project-ready.zip'
+      - 'VideoGates.zip'
 
 jobs:
   build:
@@ -18,13 +19,19 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o VideoGates-project-ready.zip -d project
-          find project -name CMakeLists.txt
+          unzip -o VideoGates.zip -d project
+          CMAKE_FILE="$(find project -name CMakeLists.txt -print -quit)"
+          if [ -z "$CMAKE_FILE" ]; then
+            echo "CMakeLists.txt not found!"
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$CMAKE_FILE")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Geode mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          path: project
+          path: ${{ env.PROJECT_DIR }}
           target: Android64
 
       - name: Upload compiled mod
