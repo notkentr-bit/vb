@@ -19,18 +19,17 @@ jobs:
       - name: Extract project
         run: |
           unzip -o VideoGates-project-ready.zip -d project
-          ls -la project
+          find project -name CMakeLists.txt
 
       - name: Build Geode mod
-        id: build
         uses: geode-sdk/build-geode-mod@main
         with:
-          directory: project
+          path: project
           target: Android64
 
       - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:
           name: VideoGates-Android64
-          path: project/build/**/*.geode
+          path: output/*.geode
           if-no-files-found: error
